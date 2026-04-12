@@ -92,31 +92,22 @@ template <typename T>
 void print(const vector<T>& v) { for (const auto& x : v) cout << x << ' '; cout << '\n'; }
 
 /* ---------- Solve ---------- */
-bool valid(int i){
-    string s = to_string(i);
-    for(int i = 0; i < s.size(); i++){
-        if(s[i] != '4' && s[i] != '7') return false;
-    }
-    return true;
-}
-bool sum(int x , int n){
-    int sum = 0;
-    while(x > 0){
-        sum += (x % 10);
-        x /= 10;
-    }
-    return sum == n;
-}
 void solve() {
     int n;
     cin >> n;
-    for(int i = 4; i <= 1000000; i++){
-        if(valid(i) && sum(i, n)){
-            cout << i << endl;
+
+    for(int y = 0; y <= n / 7; y++) {
+        int rem = n - 7 * y;
+        if(rem % 4 == 0) {
+            int x = rem / 4;
+
+            for(int i = 0; i < x; i++) cout << 4;
+            for(int i = 0; i < y; i++) cout << 7;
             return;
         }
     }
-    cout << -1 << endl;
+
+    cout << -1;
 }
 
 /* ---------- Main ---------- */

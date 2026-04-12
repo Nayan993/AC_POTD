@@ -93,18 +93,26 @@ void print(const vector<T>& v) { for (const auto& x : v) cout << x << ' '; cout 
 
 /* ---------- Solve ---------- */
 void solve() {
-    int n;
-    cin >> n;
+    int n, q;
+    cin >> n >> q;
     vi a(n);
     read(a);
-    int q;
-    cin >> q;
-    vi pos;
-    
-    while(q --){
+    vi temp = a;
+    while(q--){
         int t;
         cin >> t;
-
+        int index;
+        for(int i = 0; i < n; i++){
+            if(a[i] == t){
+                index = i;
+                break;
+            }
+        }
+        cout << index + 1 << " ";
+        while(index > 0){
+            swap(a[index], a[index - 1]);
+            index --;
+        }
     }
 }
 
@@ -114,10 +122,6 @@ int main() {
     cin.tie(nullptr);
     cout.tie(nullptr);
     
-    int t;
-    cin >> t;
-    while (t--) {
-        solve();
-    }
+    solve();
     return 0;
 }
