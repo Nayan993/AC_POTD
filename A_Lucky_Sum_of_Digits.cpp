@@ -108,7 +108,7 @@ void solve() {
     }
 
     cout << -1;
-}
+}c
 
 /* ---------- Main ---------- */
 int main() {

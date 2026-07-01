@@ -91,67 +91,119 @@ void read(vector<T>& v) { for (auto& x : v) cin >> x; }
 template <typename T>
 void print(const vector<T>& v) { for (const auto& x : v) cout << x << ' '; cout << '\n'; }
 
-/* ---------- Solve ---------- */
-void solve() {
-    int n;
-    cin >> n;
+/* ========== TREE ========== */
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int v) : val(v), left(nullptr), right(nullptr) {}
+};
 
-    vi a(n), b(n);
-    read(a), read(b);
+// Rooted Tree via adjacency list (1-indexed, undirected edges read as tree)
+// Usage: build adj[], then call dfs(root, -1)
+vector<int> adj_tree[MAX_N];
+int par[MAX_N], depth[MAX_N], subtree_sz[MAX_N];
 
-    unordered_map<int,int> mp1;
-    unordered_map<int,int> mp2;
-
-    if(n == 1){
-        if(a[0] == b[0]) cout << 2 << endl;
-        else cout << 1 << endl;
-        return;
+void dfs_tree(int u, int p, int d = 0) {
+    par[u] = p;
+    depth[u] = d;
+    subtree_sz[u] = 1;
+    for (int v : adj_tree[u]) {
+        if (v == p) continue;
+        dfs_tree(v, u, d + 1);
+        subtree_sz[u] += subtree_sz[v];
     }
-
-    int count = 1;
-
-    for(int i = 0; i < a.size() - 1; i++){
-        if(a[i] == a[i + 1]) count++;
-        else{
-            mp1[a[i]] = max(mp1[a[i]], count);
-            count = 1;
-        }
-    }
-    mp1[a[n - 1]] = max(mp1[a[n - 1]], count);
-
-    count = 1;
-
-    for(int i = 0; i < b.size() - 1; i++){
-        if(b[i] == b[i + 1]) count++;
-        else{
-            mp2[b[i]] = max(mp2[b[i]], count);
-            count = 1;
-        }
-    }
-    mp2[b[n - 1]] = max(mp2[b[n - 1]], count);
-
-    int ans = 0;
-
-    for(auto &it : mp1){
-        int val = it.first;
-        ans = max(ans, mp1[val] + mp2[val]);
-    }
-
-    for(auto &it : mp2){
-        int val = it.first;
-        ans = max(ans, mp1[val] + mp2[val]);
-    }
-
-    cout << ans << endl;
 }
 
+// Read a rooted tree (n nodes, n-1 edges, 1-indexed)
+// Call: read_tree(n); dfs_tree(1, -1);
+void read_tree(int n) {
+    for (int i = 0; i < n - 1; i++) {
+        int u, v; cin >> u >> v;
+        adj_tree[u].pb(v);
+        adj_tree[v].pb(u);
+    }
+}
+
+/* ========== GRAPH ========== */
+// Adjacency list for weighted/unweighted graphs (1-indexed)
+vector<pii> adj_graph[MAX_N]; // {neighbour, weight}
+// For unweighted: adj_graph[u].pb({v, 1})
+
+// Read undirected weighted graph
+// Call: read_graph(n, m);
+void read_graph(int n, int m) {
+    for (int i = 0; i < m; i++) {
+        int u, v, w; cin >> u >> v >> w;
+        adj_graph[u].pb({v, w});
+        adj_graph[v].pb({u, w});
+    }
+}
+
+// BFS (unweighted shortest path)
+vi bfs(int src, int n) {
+    vi dist(n + 1, -1);
+    queue<int> q;
+    dist[src] = 0;
+    q.push(src);
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        for (auto [v, w] : adj_graph[u]) {
+            if (dist[v] == -1) {
+                dist[v] = dist[u] + 1;
+                q.push(v);
+            }
+        }
+    }
+    return dist;
+}
+
+// Dijkstra (weighted shortest path)
+vll dijkstra(int src, int n) {
+    vll dist(n + 1, LLONG_MAX);
+    priority_queue<pll, vector<pll>, greater<pll>> pq;
+    dist[src] = 0;
+    pq.push({0, src});
+    while (!pq.empty()) {
+        auto [d, u] = pq.top(); pq.pop();
+        if (d > dist[u]) continue;
+        for (auto [v, w] : adj_graph[u]) {
+            if (dist[u] + w < dist[v]) {
+                dist[v] = dist[u] + w;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+    return dist;
+}
+
+// DSU / Union-Find
+struct DSU {
+    vi par, rnk;
+    DSU(int n) : par(n + 1), rnk(n + 1, 0) { iota(all(par), 0); }
+    int find(int x) { return par[x] == x ? x : par[x] = find(par[x]); }
+    bool unite(int a, int b) {
+        a = find(a); b = find(b);
+        if (a == b) return false;
+        if (rnk[a] < rnk[b]) swap(a, b);
+        par[b] = a;
+        if (rnk[a] == rnk[b]) rnk[a]++;
+        return true;
+    }
+    bool same(int a, int b) { return find(a) == find(b); }
+};
+
+/* ---------- Solve ---------- */
+void solve() {
+    
+}
 
 /* ---------- Main ---------- */
 int main() {
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
     cout.tie(nullptr);
-    
+
     int t;
     cin >> t;
     while (t--) {

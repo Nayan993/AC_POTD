@@ -97,6 +97,14 @@ void solve() {
     cin >> n >> k;
     vll a(n);
     read(a);
+    sort(a.begin(), a.end());
+    ll maxi = 1, cnt = 1;
+    for(int i = 1; i < n; i++){
+        if(a[i] - a[i -1] <= k) cnt++;
+        else cnt = 1;
+        maxi = max(maxi, cnt);
+    }
+    cout << n - maxi << endl;
 }
 
 /* ---------- Main ---------- */

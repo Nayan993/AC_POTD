@@ -97,7 +97,26 @@ void solve() {
     cin >> n;
     vi a(n);
     read(a);
-    
+    int ones = 0;
+
+        for(int i = 0; i < n; i++){
+            if(a[i] == 1) ones++;
+        }
+
+        int curr = 0;
+        int maxi = -1e9;
+
+        for(int i = 0; i < n; i++){
+
+            if(a[i] == 0) curr += 1;
+            else curr -= 1;
+
+            maxi = max(maxi, curr);
+
+            if(curr < 0) curr = 0;
+        }
+
+        cout << ones + maxi << endl;
 }
 
 /* ---------- Main ---------- */
@@ -106,10 +125,6 @@ int main() {
     cin.tie(nullptr);
     cout.tie(nullptr);
     
-    int t;
-    cin >> t;
-    while (t--) {
-        solve();
-    }
+    solve();
     return 0;
 }
