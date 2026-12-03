@@ -97,32 +97,19 @@ void solve() {
     cin >> n >> s;
     vi a(n);
     read(a);
-    vi index;
-    for(int i = 0; i < n; i++){
-        if(a[i] == 1) index.pb(i);
-    }
-    int sum = accumulate(a.begin(), a.end(), 0);
-    if(sum < s){
-        cout << -1 << endl;
-        return;
-    }
-    int isize = index.size();
-    int left = 0, right = 0;
-    int i = 0, j = isize - 1;
-    while(sum > s && i < j){
-        if((index[i] + 1) <= (n - index[j])){
-            sum--;
-            i++;
-            left = index[i] + 1;
+    int l = 0;
+    int sum = 0;
+    int ans = -1;
+    for(int r = 0; r < n; r++){
+        sum += a[r];
+        while (sum > s) {
+            sum -= a[l];
+            l++;
         }
-        else{
-            sum--;
-            j--;
-            right = (n - index[j]);
-        }
+        if(sum == s) ans = max(ans, r - l + 1);
     }
-    cout << left + right << endl;
-
+    if(ans == -1) cout << ans << endl;
+    else cout << n - ans << endl;
 }
 
 /* ---------- Main ---------- */
@@ -130,11 +117,8 @@ int main() {
     ios_base::sync_with_stdio(false);
     cin.tie(nullptr);
     cout.tie(nullptr);
-    
     int t;
     cin >> t;
-    while (t--) {
-        solve();
-    }
+    while(t--) solve();
     return 0;
 }
